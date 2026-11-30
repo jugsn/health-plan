@@ -1,5 +1,5 @@
 /* 健康计划 Service Worker:离线可用 + 缓存更新 */
-const CACHE = 'health-plan-v1';
+const CACHE = 'health-plan-v2';
 const ASSETS = [
   './',
   './index.html',
