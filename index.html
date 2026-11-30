@@ -166,6 +166,33 @@
   .tabbar.bottom{display:none}
   .hint code{background:#fff; padding:1px 5px; border-radius:5px; border:1px solid var(--line); font-size:12px}
 
+  /* 小米数据只读卡片 */
+  .ro-box{
+    background:#fbfcfd; border:1px dashed var(--line); border-radius:9px;
+    padding:9px 10px; font-size:14px; font-weight:600; min-height:38px;
+    display:flex; align-items:center; gap:8px; flex-wrap:wrap;
+  }
+  .ro-box.empty{color:var(--muted); font-weight:400; font-size:13px}
+  .ro-box .src{font-size:11px; font-weight:400; color:var(--muted); background:#f1f2f4; border-radius:20px; padding:1px 8px}
+  /* 每日打卡进度条 */
+  .checkbar{display:flex; align-items:center; gap:10px; margin:8px 0 4px}
+  .checkbar .n{font-size:20px; font-weight:700; letter-spacing:-.5px}
+  .checkbar .progress{flex:1; margin:0}
+  .qual-pill{font-size:12px; padding:2px 9px; border-radius:20px; font-weight:600; background:#f1f2f4; color:var(--muted)}
+  .qual-pill.ok{background:var(--accent-soft); color:var(--accent)}
+  /* 关卡地图 / 奖励 */
+  .stage{border-left:3px solid var(--line); padding:10px 14px; margin-bottom:10px; background:#fbfcfd; border-radius:0 10px 10px 0}
+  .stage.done{border-color:var(--accent); opacity:.7}
+  .stage.now{border-color:var(--warn); background:var(--warn-soft)}
+  .stage .st{font-weight:700; font-size:14px}
+  .stage ul{margin:6px 0 2px}
+  tr.hl{background:#fdf6e9}
+  .q-opt{display:flex; flex-direction:column; gap:6px; margin-bottom:10px}
+  .q-opt label{display:flex; gap:8px; align-items:flex-start; font-size:14px; cursor:pointer; padding:7px 10px; border:1px solid var(--line); border-radius:9px; background:#fff}
+  .q-opt label:hover{border-color:var(--accent)}
+  .q-opt input{width:auto; height:auto; margin-top:3px; accent-color:var(--accent)}
+  .q-opt label.sel{background:var(--accent-soft); border-color:var(--accent)}
+
   /* ===== 移动端 ===== */
   @media (max-width:640px){
     body{padding-bottom:66px}
@@ -220,7 +247,7 @@
     </div>
     <nav id="nav" class="tabbar">
       <button data-tab="today" data-ic="📝" class="active">今日</button>
-      <button data-tab="plan" data-ic="📅">12 周计划</button>
+      <button data-tab="plan" data-ic="📅">90 天计划</button>
       <button data-tab="growth" data-ic="📚">成长</button>
       <button data-tab="data" data-ic="📊">数据</button>
       <button data-tab="review" data-ic="🔁">周复盘</button>
@@ -257,40 +284,9 @@
           <div class="w-hint" id="wHint"></div>
         </div>
         <div class="field">
-          <label>今日步数</label>
-          <input type="number" id="f_steps" step="100" placeholder="如 8600">
-        </div>
-        <div class="field">
           <label>饥饿感(1=很饿 10=很饱)</label>
           <input type="number" id="f_hunger" min="1" max="10" placeholder="1-10">
         </div>
-      </div>
-
-      <div class="row">
-        <div class="field">
-          <label>上床时间</label>
-          <div class="input-row">
-            <input type="time" id="f_sleepStart">
-            <button type="button" class="inline-btn now-btn" data-for="f_sleepStart" title="填入当前时间">现在</button>
-          </div>
-        </div>
-        <div class="field">
-          <label>起床时间</label>
-          <div class="input-row">
-            <input type="time" id="f_sleepEnd">
-            <button type="button" class="inline-btn now-btn" data-for="f_sleepEnd" title="填入当前时间">现在</button>
-          </div>
-        </div>
-        <div class="field">
-          <label>睡眠时长</label>
-          <input type="text" id="f_sleepDur" readonly placeholder="自动计算" style="background:#fbfcfd">
-        </div>
-        <div class="muted" style="flex-basis:100%; font-size:12px; line-height:1.6; margin-top:-4px">
-          一段睡眠记在<b>起床那天</b>。两种填法都行:① 晚上睡前点「上床·现在」,第二天<b>早上在当天的卡上</b>点「起床·现在」,自动拼成一次;② 早上一次填完:上床填昨晚几点(如 23:30)+ 起床点「现在」。跨零点时长自动算
-        </div>
-      </div>
-
-      <div class="row">
         <div class="field">
           <label>蛋白质达标餐数(0-3)</label>
           <select id="f_protein">
@@ -316,6 +312,26 @@
             <option value="yes">有(本周 2 次以内即可)</option>
           </select>
         </div>
+      </div>
+
+      <div class="row" id="miCards">
+        <div class="field">
+          <label>昨晚睡眠(上床→起床)</label>
+          <div class="ro-box empty" id="ro_sleep">等待小米导入</div>
+        </div>
+        <div class="field">
+          <label>睡眠时长</label>
+          <div class="ro-box empty" id="ro_sleepDur">—</div>
+        </div>
+        <div class="field">
+          <label>步数</label>
+          <div class="ro-box empty" id="ro_steps">等待小米导入</div>
+        </div>
+        <div style="flex-basis:100%; display:flex; gap:10px; align-items:center; flex-wrap:wrap; margin-top:-4px">
+          <button type="button" class="btn ghost sm" id="miQuickBtn">📥 导入小米数据</button>
+          <span class="muted" style="font-size:12px">睡眠/步数只从小米导入,只补空不覆盖 · 睡眠记在<b>起床那天</b></span>
+        </div>
+        <div class="muted" id="miQuickLog" style="flex-basis:100%; white-space:pre-wrap; font-size:12px; line-height:1.7"></div>
       </div>
 
       <div class="row">
@@ -349,9 +365,20 @@
     </div>
 
     <div class="card">
-      <h2>今日习惯清单</h2>
+      <h2>每日打卡 · 6 件事</h2>
       <p class="muted" id="habitPhaseNote"></p>
-      <div id="habitList"></div>
+      <div class="checkbar">
+        <span class="n" id="checkCount">0/6</span>
+        <div class="progress" style="height:8px; border-radius:8px; background:#f1f2f4; overflow:hidden; flex:1">
+          <div id="checkBar" style="height:100%; width:0%; background:var(--accent); border-radius:8px; transition:width .3s"></div>
+        </div>
+        <span class="qual-pill" id="qualPill">合格日 ≥4 项</span>
+      </div>
+      <div class="muted" style="font-size:12px; margin-bottom:8px">不用每天满分,完成 4 项以上就是合格日。长期连续性 &gt; 单日完美。</div>
+      <div id="checkList"></div>
+      <div style="margin-top:10px">
+        <button class="btn ghost sm" id="copyYesterday">📋 复制昨日打卡</button>
+      </div>
 
       <div class="hint" id="tipBox"></div>
 
@@ -364,100 +391,170 @@
 <!-- ================= 计划 ================= -->
 <section id="tab-plan">
   <div class="card">
-    <h2>总原则:一次只改一件事,系统跑 12 周</h2>
-    <p class="muted">你的情况是<b>超重明显 + 作息混乱常熬夜 + 运动不规律</b>。这三件事有因果关系:睡不好 → 饥饿素升高、意志力下降 → 吃得多、练得少 → 更胖更累 → 更晚睡。所以计划的顺序是:<b>先稳住起床时间,再稳住饮食结构,最后加运动负荷</b>。反过来做一定失败。</p>
+    <h2>90 天挑战:从 68kg 到更健康、更有活力的自己</h2>
+    <p class="muted">这是一份<b>闯关计划</b>,不是每天逼自己完成任务的减肥清单。核心规则只有一条:<b>不要把每一天当成考试,把每一天当成积累。</b>今天吃撑了不代表失败,今天没读书也不代表没进步——状态不好也能自然回到计划里。</p>
 
-    <div class="plan-block">
-      <h3 style="margin-top:0">三阶段路线图</h3>
-      <table>
-        <tr><th>阶段</th><th>时间</th><th>只加这几件事</th><th>完成标准</th></tr>
-        <tr>
-          <td><span class="pill">阶段 1 · 地基</span></td>
-          <td>第 1–4 周</td>
-          <td>① 固定起床时间(浮动&lt;1h)<br>② 起床后 30 分钟内见光<br>③ 每天晨起称重<br>④ 三餐蛋白质达标<br>⑤ 睡前 1 小时降档(不刷手机)</td>
-          <td>每周至少 5 天做到;体重开始每周降 0.5–1%</td>
-        </tr>
-        <tr>
-          <td><span class="pill b">阶段 2 · 加负荷</span></td>
-          <td>第 5–8 周</td>
-          <td>在阶段 1 基础上加:<br>① 每周 3 次全身力量训练<br>② 每天 8000 步<br>③ 不喝含糖饮料/酒</td>
-          <td>训练 3 次全完成;步数达标 ≥5 天/周</td>
-        </tr>
-        <tr>
-          <td><span class="pill w">阶段 3 · 精细化</span></td>
-          <td>第 9–12 周</td>
-          <td>在前两阶段基础上加:<br>① 估算热量,缺口保持 15–20%<br>② 每周复盘调整一个变量<br>③ 处理平台期(见下)</td>
-          <td>体重趋势线继续向下;腰围降 ≥3cm</td>
-        </tr>
-      </table>
-    </div>
+    <div class="grid cols-3" style="margin-top:14px" id="p_stats"></div>
 
-    <div class="plan-block">
-      <h3>减脂:四个杠杆,按优先级排</h3>
-      <table>
-        <tr><th>优先级</th><th>杠杆</th><th>具体做法</th></tr>
-        <tr><td>1</td><td><b>蛋白质</b></td><td>每餐一掌心大小的肉/鱼/蛋/豆制品,全天 1.6–2.2g/kg 体重(80kg ≈ 130–175g)。蛋白最高饱腹、最保肌肉,是第一位。</td></tr>
-        <tr><td>2</td><td><b>热量缺口</b></td><td>每天少吃 300–500 kcal,不节食。先删三个最便宜的:含糖饮料、油炸/零食、睡前加餐。</td></tr>
-        <tr><td>3</td><td><b>力量训练</b></td><td>每周 3 次,全身动作:深蹲/硬拉类、推、拉、核心。每次 40 分钟。减脂期力量训练的作用是<b>保住肌肉</b>,让掉的是脂肪。</td></tr>
-        <tr><td>4</td><td><b>日常步数</b></td><td>8000–10000 步。耗能大、不增饥饿、恢复快,是性价比最高的热量消耗方式。</td></tr>
-      </table>
-      <ul>
-        <li><b>速度:</b>每周减 0.5–1% 体重(90kg → 每周 0.45–0.9kg)。快过这个数,掉的多半是肌肉,必反弹。</li>
-        <li><b>平台期(连续 2 周体重不动):</b>先查执行率——执行率 &lt;90% 就先补执行,不改计划;执行率没问题,再把步数 +1500 或热量 -100kcal,只改一个。</li>
-        <li><b>体重波动是正常的:</b>一天涨 1–2kg 全是水和食物残渣。永远只看 <b>7 天平均线</b>,数据页已自动画出。</li>
-      </ul>
+    <div class="hint" style="margin-top:6px">
+      <b>预期调整:</b>55kg 是长期目标,但 90 天不把「减 13kg」当硬任务。阶段目标是 <b>减 3–6kg、建立稳定饮食和睡眠习惯、恢复身体活动能力</b>——这样更保肌肉、更有利于长期坚持。CDC 也强调:循序渐进、具体可执行的目标比快速减重更容易长期维持。
     </div>
+  </div>
 
-    <div class="plan-block blue">
-      <h3>睡眠:熬夜修正方案(针对你)</h3>
-      <table>
-        <tr><th>顺序</th><th>动作</th><th>为什么</th></tr>
-        <tr><td>①</td><td><b>先固定起床时间</b>,哪怕前一晚只睡了 4 小时,第二天也照常起。用闹钟放客厅。</td><td>起床点是生物钟的锚。先锁起床,入睡时间会自己跟上来。这是最重要的一步。</td></tr>
-        <tr><td>②</td><td><b>起床后 30 分钟内出门见光 10–15 分钟</b>(阴天也有效)。</td><td>抑制褪黑素、设定 16 小时后的睡眠驱动力,当天晚上会自然困。</td></tr>
-        <tr><td>③</td><td><b>咖啡因截止 14:00</b>;下午 2 点后不喝奶茶/功能饮料。</td><td>咖啡因半衰期 5–6 小时,下午 3 点喝 = 睡前体内还有一半。</td></tr>
-        <tr><td>④</td><td><b>睡前 1 小时降档</b>:灯光调暗、手机放到床外充电、只做低刺激事(洗漱、拉伸、纸质书/听书)。</td><td>屏幕蓝光 + 内容刺激直接推迟入睡;放床外是唯一被反复验证有效的办法。</td></tr>
-        <tr><td>⑤</td><td><b>卧室:凉(18–22℃)、暗、静</b>;床只用来睡觉。</td><td>体温下降是入睡信号;床上刷剧会让大脑把床和清醒绑定。</td></tr>
-        <tr><td>⑥</td><td><b>周末起床时间浮动 &lt; 1 小时</b>,不补觉超过 1 小时。</td><td>"社交时差"是周一最困、最容易暴食的元凶。</td></tr>
-      </table>
-      <p class="muted">节奏建议:如果现在 1–2 点睡,不要一步到 23 点。<b>每 3 天把上床时间提前 15 分钟</b>,同时起床时间不动,2–3 周平移完成。目标:23:30 上床,07:00 起床,睡 7.5 小时。</p>
-    </div>
+  <div class="card" style="margin-top:16px">
+    <h2>一、90 天闯关地图</h2>
+    <p class="muted">五段路线,完成当前阶段的打卡就往前走。断 1 天不算失败,不断 2 天。</p>
+    <div id="p_stages"></div>
+  </div>
 
-    <div class="plan-block blue">
-      <h3>看书计划:每天 20 分钟,和睡眠共用一个时段</h3>
-      <table>
-        <tr><th>规则</th><th>做法</th></tr>
-        <tr><td>时段</td><td>绑定在<b>睡前降档期</b>:22:30 手机出门充电,拿纸质书/墨水屏读 20–30 分钟。不用手机读——一定会滑走。</td></tr>
-        <tr><td>节奏</td><td>一次只读 1 本,读完再开下本。月目标 2 本(实用类 1 + 兴趣类 1)。<b>宁可少,不可断。</b></td></tr>
-        <tr><td>输出</td><td>每读完一本写 3 句话:① 讲了什么 ② 我要改什么 ③ 下一步行动。没有输出的阅读等于没读。</td></tr>
-        <tr><td>底线</td><td>断 1 天不算失败。实在没时间,<b>读 5 页也算完成</b>——保住"每天碰书"这个动作比读多少重要。</td></tr>
-        <tr><td>为什么放睡前</td><td>它替代了刷手机,同时压低睡前刺激。阅读量和睡眠是<b>同一个习惯</b>,不是两件事。</td></tr>
-      </table>
-      <p class="muted">顺序建议:先读《掌控习惯》——它讲的正是本计划的运作原理,读完你对整个 12 周计划的理解会完全不同。</p>
-    </div>
+  <div class="card" style="margin-top:16px">
+    <h2>二、减脂主线:先解决吃撑,再追求体重下降</h2>
+    <p class="muted">第一阶段的目标不是算热量,而是:<b>连续 14 天,学会在舒服、不撑的状态下结束一顿饭。</b></p>
 
-    <div class="plan-block">
-      <h3>拒绝与社交:把"变强"拆成 7 级可练习的动作</h3>
-      <p class="muted">你觉得自己软弱,大概率是因为:<b>每次拒绝都是临场发挥,而对方在主场</b>。解法不是打鸡血,是提前备好话术 + 从低风险场景开始重复,直到它变成默认反应。</p>
-      <div id="planLadder"></div>
-      <ul>
-        <li><b>度量:</b>每周至少 3 次主动表达/拒绝,记录在"成长"页。看的不是成功几次,是<b>难度评分有没有下降</b>——同样的事从 8 分降到 4 分,就是进步。</li>
-        <li><b>主战场:</b>第 4 级(酒局、夜宵、劝奶茶)直接关系你的减脂和睡眠。<b>每周至少成功拒绝 2 次</b>,这一项顶其他所有。</li>
-        <li><b>失败处理:</b>没扛住不算失败,当晚写进练习记录("我说了行,然后后悔了")。能识别出"我又自动答应了",本身就是进步。</li>
-        <li><b>心态:</b>你不是变冷漠,你是把过去乱开的门一扇扇关上。真正的关系经得起一次拒绝。</li>
-      </ul>
-    </div>
+    <h3>防吃撑四步法(每顿饭)</h3>
+    <table>
+      <tr><th>步骤</th><th>做法</th></tr>
+      <tr><td><b>① 吃饭前</b></td><td>先盛好一份饭菜,不拿着包装袋或整盘一直吃;确认是真的饿了,不是无聊/焦虑/嘴馋;特别饿先吃点蛋白质或蔬菜,避免狼吞虎咽。</td></tr>
+      <tr><td><b>② 吃饭时</b></td><td>一顿饭吃 15–20 分钟以上;每吃几口放下筷子;尽量不边刷短视频边吃。</td></tr>
+      <tr><td><b>③ 七八分饱</b></td><td>七分饱=不饿了还能轻松活动;八分饱=已经满足,再吃也行但没必要;九分饱=开始撑。<b>尽量在八分饱左右结束。</b></td></tr>
+      <tr><td><b>④ 饭后</b></td><td>离开餐桌;不马上找零食;如果仍饿,等一会儿再判断要不要补。</td></tr>
+    </table>
 
-    <div class="plan-block warn">
-      <h3>执行规则:让计划活下去</h3>
-      <ul>
-        <li><b>只盯行为目标,不盯体重。</b>体重是滞后指标,行为是唯一你能控制的东西。</li>
-        <li><b>80% 规则:</b>每周允许 2 次自由餐、1 个完全休息日。计划有弹性才走得远。</li>
-        <li><b>断 1 天不算失败,永远不断 2 天。</b>漏了训练就出门走 20 分钟;熬了夜第二天照常起床。<b>恢复速度</b>是唯一重要的指标。</li>
-        <li><b>习惯叠加:</b>新习惯挂在旧习惯后面——刷完牙就称重、吃完午饭就出门走、手机充电就放客厅。</li>
-        <li><b>环境设计:</b>零食不买进家门;水果放视线高度;床头只留书。</li>
-        <li><b>每周只改一个变量。</b>同时改三样,你永远不知道是什么起作用了。</li>
-      </ul>
-    </div>
+    <h3>容易吃撑的原因 → 对应解法</h3>
+    <table>
+      <tr><th>可能原因</th><th>对应解决办法</th></tr>
+      <tr><td>早餐吃得少,午餐特别饿</td><td>让三餐更规律</td></tr>
+      <tr><td>吃得太快</td><td>延长进餐时间</td></tr>
+      <tr><td>食物太好吃,停不下来</td><td>先盛一份,吃完暂停</td></tr>
+      <tr><td>看视频时吃饭</td><td>把娱乐和吃饭分开</td></tr>
+      <tr><td>心情不好就想吃</td><td>准备阅读、散步等替代活动</td></tr>
+      <tr><td>喝奶茶后还想吃</td><td>饮料作为单独享受,不搭配额外零食(每周 1–2 次、小杯、少糖起步)</td></tr>
+    </table>
+    <p class="muted">记录每次吃撑前的情境:当时多饿、心情如何、吃了什么、是否吃得快。连续两周就能发现规律。如果经常出现无法控制的大量进食、明显失控感或强烈内疚,不要只靠打卡解决,考虑寻求专业帮助。</p>
+
+    <h3>每周减脂目标(12 周 + 6 天)</h3>
+    <table id="p_weekTable">
+      <tr><th>周次</th><th>核心任务</th><th>体重目标</th></tr>
+      <tr><td>第 1 周</td><td>记录饮食,不再刻意吃撑</td><td>建立基线</td></tr>
+      <tr><td>第 2 周</td><td>规律三餐,减少含糖饮料</td><td>观察趋势</td></tr>
+      <tr><td>第 3 周</td><td>每餐保证蛋白质和蔬菜</td><td>温和下降</td></tr>
+      <tr><td>第 4 周</td><td>形成固定饮食结构</td><td>第一次复盘</td></tr>
+      <tr><td>第 5 周</td><td>开始观察食物分量</td><td>持续下降</td></tr>
+      <tr><td>第 6 周</td><td>改善周末饮食规律</td><td>稳定执行</td></tr>
+      <tr><td>第 7 周</td><td>优化饮食和零食选择</td><td>持续下降</td></tr>
+      <tr><td>第 8 周</td><td>复盘腰围、体重和习惯</td><td>第二次复盘</td></tr>
+      <tr><td>第 9 周</td><td>维持饮食节奏</td><td>持续下降</td></tr>
+      <tr><td>第 10 周</td><td>减少无意识进食</td><td>稳定执行</td></tr>
+      <tr><td>第 11 周</td><td>提高长期习惯的稳定性</td><td>持续下降</td></tr>
+      <tr><td>第 12 周</td><td>建立不依赖打卡的饮食模式</td><td>第三次复盘</td></tr>
+      <tr><td>第 85–90 天</td><td>评估成果,制定下一阶段计划</td><td>结算</td></tr>
+    </table>
+    <p class="muted">不给每周强分配减重数字——体重受水分、盐分、排便等因素影响。90 天减 3–6kg 作为参考区间,永远只看 7 天平均线。</p>
+
+    <h3>每天怎么吃(基础模板)</h3>
+    <ul>
+      <li><b>午餐:</b>正常米饭 + 鱼肉或鸡肉 + 蔬菜 + 适量其他菜肴。</li>
+      <li><b>晚餐:</b>蛋白质 + 蔬菜 + 适量主食,不因为减肥而不吃晚饭。</li>
+      <li><b>两餐之间饿:</b>安排水果、酸奶或鸡蛋等加餐。</li>
+      <li>先不严格计算热量,观察一周饮食记录后再决定要不要调整。</li>
+    </ul>
+  </div>
+
+  <div class="card" style="margin-top:16px">
+    <h2>三、睡眠主线:01:00 → 23:30</h2>
+    <p class="muted">起床基础已经不错(约 07:45–08:00),主要任务是<b>逐步把入睡时间提前</b>。起床时间尽量保持稳定。</p>
+    <table>
+      <tr><th>阶段</th><th>目标上床时间</th></tr>
+      <tr><td>第 1 周</td><td>00:45</td></tr>
+      <tr><td>第 2 周</td><td>00:30</td></tr>
+      <tr><td>第 3 周</td><td>00:15</td></tr>
+      <tr><td>第 4 周</td><td>00:00</td></tr>
+      <tr><td>第 5 周</td><td>23:45</td></tr>
+      <tr><td>第 6 周以后</td><td><b>23:30</b></td></tr>
+    </table>
+    <p class="muted">每次提前约 15 分钟;适应困难就延长当前阶段,不必强行推进。</p>
+    <h3>每天的睡眠任务</h3>
+    <ul>
+      <li>起床后尽量接触自然光。</li>
+      <li>下午和晚上减少咖啡因。</li>
+      <li>睡前 30 分钟不刷短视频。</li>
+      <li>洗漱后阅读 10 分钟。</li>
+      <li>睡前不再进行让自己兴奋的工作。</li>
+    </ul>
+    <p class="muted">最终目标是每晚 7–9 小时睡眠,而不是单纯追求 23:30 这个数字。</p>
+  </div>
+
+  <div class="card" style="margin-top:16px">
+    <h2>四、膝盖恢复主线:先恢复,再运动</h2>
+    <div class="hint"><b>当前优先级:保护膝盖。</b>擦伤愈合 ≠ 膝关节内部完全恢复。暂停跑步、跳跃、爬坡和深蹲。减脂的主要工作先交给饮食和生活规律,暂时不用运动消耗弥补饮食。</div>
+    <table>
+      <tr><th>阶段</th><th>时间</th><th>前提</th><th>可以做</th></tr>
+      <tr><td>第一阶段</td><td>第 1–2 周</td><td>处理擦伤、明确膝盖状况</td><td>暂停跑跳深蹲;擦伤用流动清水冲洗、无粘性敷料覆盖;红肿扩大/发热/流脓及时就医(护理可参考 <a href="https://www.nhs.uk/live-well/healthy-body/how-to-clean-and-dress-a-wound/" target="_blank" rel="noopener">NHS 擦伤护理指南</a>)。建议找医生或物理治疗师评估一次膝盖</td></tr>
+      <tr><td>第二阶段</td><td>第 3–4 周</td><td>伤口愈合,医生认可逐渐活动</td><td>平地短距离散步;无明显疼痛的日常活动;专业人员建议下的温和康复练习</td></tr>
+      <tr><td>第三阶段</td><td>第 5–8 周</td><td>恢复良好,已获准运动</td><td>低阻力室内单车;平地散步;专业指导下的基础力量训练</td></tr>
+      <tr><td>第四阶段</td><td>第 9–13 周</td><td>逐步恢复规律运动</td><td>每周 2–3 次适合膝盖的有氧;每周 2 次力量训练;保持日常轻度活动(参考 <a href="https://www.cdc.gov/physical-activity-basics/" target="_blank" rel="noopener">CDC 身体活动建议</a>)</td></tr>
+    </table>
+    <p class="muted">骑车虽属低冲击,但蹬踏时膝盖不舒服也不能勉强。增加活动量循序渐进,不强求运动时长。</p>
+  </div>
+
+  <div class="card" style="margin-top:16px">
+    <h2>五、知识类爱好:一个真正属于自己的兴趣</h2>
+    <p class="muted">这类爱好不依赖腿部恢复,还能直接融入睡前习惯。<b>先不要同时学很多东西</b>,用 30 天探索选一个主爱好(具体选择和打卡在「成长」页)。</p>
+    <table>
+      <tr><th>方向</th><th>目标</th><th>说明</th></tr>
+      <tr><td><b>A · 阅读</b></td><td>每天 10 分钟起步</td><td>心理学、历史、商业、人物传记</td></tr>
+      <tr><td><b>B · 语言学习</b></td><td>每天 10–15 分钟</td><td>英语、日语或其他感兴趣的语言</td></tr>
+      <tr><td><b>C · 系统性学习</b></td><td>每周完成一个小主题</td><td>经济学、历史、科学、人工智能、心理学</td></tr>
+    </table>
+    <h3>13 周爱好升级路线</h3>
+    <table>
+      <tr><th>周次</th><th>任务</th></tr>
+      <tr><td>1–2</td><td>三个方向各体验两次</td></tr>
+      <tr><td>3–4</td><td>选出最喜欢的一个</td></tr>
+      <tr><td>5–6</td><td>每周学习 3 次,每次 15 分钟</td></tr>
+      <tr><td>7–8</td><td>完成一本书或一个课程单元</td></tr>
+      <tr><td>9–10</td><td>输出一份读书笔记或学习总结</td></tr>
+      <tr><td>11–12</td><td>完成一个小型知识项目</td></tr>
+      <tr><td>13</td><td>总结成果,确定下个季度计划</td></tr>
+    </table>
+    <p class="muted">90 天的成果目标很小:完成一本书的阅读笔记,或完成一个语言学习阶段。<b>不要把知识类爱好变成又一个考试。</b></p>
+  </div>
+
+  <div class="card" style="margin-top:16px">
+    <h2>六、奖励系统:每两周都有期待</h2>
+    <p class="muted">奖励必须足够有吸引力。完整升级体系和领取在「成长」页;这里是总览。</p>
+    <table>
+      <tr><th>节点</th><th>等级</th><th>奖励</th><th>解锁条件</th></tr>
+      <tr><td>第 7 天</td><td>LV.1 新手村毕业</td><td>买一本喜欢的笔记本、钢笔或精美书籍</td><td>完成至少 5 天基础打卡</td></tr>
+      <tr><td>第 14 天</td><td>LV.2 习惯建立</td><td>看一场电影,或一次期待已久的娱乐活动</td><td>两周内至少 10 天基础打卡</td></tr>
+      <tr><td>第 30 天</td><td>LV.3 第一枚成就徽章</td><td>买一件喜欢的衣服、香水或其他心仪物品</td><td>饮食、睡眠、爱好都有持续进步</td></tr>
+      <tr><td>第 45 天</td><td>LV.4 中期探险</td><td>去漂亮的书店、咖啡馆,安排一次知识探索日</td><td>完成 45 天打卡</td></tr>
+      <tr><td>第 60 天</td><td>LV.5 第二阶段毕业</td><td>提升生活质量的实物:电子阅读器、耳机等</td><td>完成 60 天打卡</td></tr>
+      <tr><td>第 75 天</td><td>LV.6 自由体验日</td><td>参观展览、博物馆或体验一项新活动</td><td>完成 75 天打卡</td></tr>
+      <tr><td>第 90 天</td><td><b>终极奖励</b></td><td>一次短途旅行、酒店度假,或期待已久的大件礼物</td><td>完成 90 天复盘,建立下一阶段计划</td></tr>
+    </table>
+    <ul>
+      <li>预算参考:小奖励 20–50 元 · 中等奖励 100–300 元 · 大奖励 300–800 元 · 终极按财务情况定。</li>
+      <li><b>完成了任务即使没到体重数字,奖励依然有效——奖励的是持续行动,不是体重秤上的数字。</b></li>
+    </ul>
+  </div>
+
+  <div class="card" style="margin-top:16px">
+    <h2>七、吃撑原因问卷(开始前先回答)</h2>
+    <p class="muted">三个问题,帮你看清吃撑的真正原因。答案保存在本地,可用于个性化调整饮食计划。</p>
+    <div id="p_quiz"></div>
+  </div>
+
+  <div class="card" style="margin-top:16px">
+    <h2>八、90 天毕业目标</h2>
+    <ul>
+      <li><b>身体:</b>体重趋势下降,向 55kg 长期目标前进。</li>
+      <li><b>饮食:</b>不再频繁吃撑,能自然控制进食节奏。</li>
+      <li><b>睡眠:</b>尽量形成 23:30–08:00 的稳定作息。</li>
+      <li><b>身体恢复:</b>膝盖恢复得到专业评估,逐渐建立适合自己的运动习惯。</li>
+      <li><b>爱好:</b>找到至少一个真正愿意持续投入的知识类爱好。</li>
+    </ul>
+    <div class="hint" style="margin-top:8px"><b>核心规则:每天是积累,不是考试。</b>你真正要建立的,是一套能陪伴你持续一年、两年甚至更久的生活方式。❤️</div>
   </div>
 </section>
 
@@ -550,6 +647,34 @@
   </div>
 
   <div class="card" style="margin-top:16px">
+    <h2>兴趣爱好 · 30 天探索选一个主方向</h2>
+    <p class="muted">先别同时学很多。三个方向各体验几次,选出最喜欢的一个(可改)。爱好是打卡的第 6 件事,每天 10–15 分钟。</p>
+    <div id="g_hobbyDirs" style="display:flex; gap:10px; flex-wrap:wrap; margin-bottom:12px"></div>
+    <div class="row">
+      <div class="field">
+        <label>今日爱好时长(分钟)</label>
+        <input type="number" id="g_hobbyMin" min="0" placeholder="15">
+      </div>
+      <div class="field">
+        <label>内容/主题</label>
+        <input id="g_hobbyNote" placeholder="例:《掌控习惯》第 3 章 / 品达 30 词">
+      </div>
+    </div>
+    <div style="display:flex; gap:10px; align-items:center">
+      <button class="btn sm" id="g_saveHobby">保存今日爱好打卡</button>
+      <span class="muted" id="g_hobbyStreak"></span>
+    </div>
+    <h3>13 周升级路线</h3>
+    <div class="muted" id="g_hobbyRoad" style="font-size:13px; line-height:1.9"></div>
+  </div>
+
+  <div class="card" style="margin-top:16px">
+    <h2>奖励系统 · 闯关升级</h2>
+    <p class="muted">解锁靠<b>打卡积累</b>,不靠体重数字。完成了任务即使没到目标体重,奖励依然有效——奖励的是持续行动。</p>
+    <div id="g_rewards"></div>
+  </div>
+
+  <div class="card" style="margin-top:16px">
     <h2>万能话术库</h2>
     <p class="muted">背下来,现场直接用。拒绝的话越短越好。</p>
     <div id="g_scripts"></div>
@@ -578,8 +703,8 @@
       <div id="chartSleep"></div>
     </div>
     <div class="card">
-      <h2>习惯执行率(按周)</h2>
-      <div class="legend"><span><i style="background:#0f9d76"></i>完成率</span><span><i style="background:#d97706"></i>及格线 80%</span></div>
+      <h2>打卡执行率(按周)</h2>
+      <div class="legend"><span><i style="background:#0f9d76"></i>完成率</span><span><i style="background:#d97706"></i>及格线 60%</span></div>
       <div id="chartAdh"></div>
     </div>
   </div>
@@ -687,6 +812,15 @@
         <input type="date" id="s_start">
       </div>
       <div class="field">
+        <label>90 天挑战开始日期(第 1 天)</label>
+        <input type="date" id="s_challenge">
+        <div class="w-hint">闯关地图/奖励按这天算,和上面的计划开始日期互相独立</div>
+      </div>
+      <div class="field">
+        <label>身高(cm,用于 BMI 卡片)</label>
+        <input type="number" id="s_height" step="0.5" min="100" max="230" placeholder="如 155">
+      </div>
+      <div class="field">
         <label>目标体重</label>
         <div class="input-row">
           <input type="number" id="s_goal" step="0.5" placeholder="如 75">
@@ -728,9 +862,9 @@
         收到邮件后解压,选里面的 <code>*aggregated_fitness_data.csv</code>(或 <code>*fitness_data.csv</code>,大文件也行)。
       </p>
       <p class="muted" style="margin-bottom:10px">
-        · 只做<b>补漏</b>:导入只填本机<b>没记录</b>的天数,你手动填过的(体重/睡眠/步数)一律不动<br>
-        · 睡眠一次记在<b>起床那天</b>;上床/起床仍可用输入框旁的「现在」一键填<br>
-        · 体重录入不变:点 <b>kg/斤</b> 切换后照秤上数字填,图表始终按 kg 计算
+        · 睡眠和步数现在<b>只从小米导入</b>(今日页不再手动输入),导入仍然只做<b>补漏</b>:只填没记录的天,已有数据一律不动<br>
+        · 一次导入可同时补睡眠/步数/体重;导出里没有的天保持空白<br>
+        · 体重仍可手动录入:点 <b>kg/斤</b> 切换后照秤上数字填,图表始终按 kg 计算
       </p>
       <div style="display:flex; gap:10px; flex-wrap:wrap">
         <button class="btn ghost" id="miImportBtn">选择 CSV 文件(睡眠+步数+体重)</button>
@@ -740,8 +874,21 @@
       <hr style="border:0; border-top:1px solid var(--line); margin:18px 0">
       <button class="btn danger sm" id="clearBtn">清空全部数据</button>
       <div class="hint" style="margin-top:14px">
-        <b>使用建议:</b>每天早上排便后称重 → 打开"今日"填 5 个格子 → 勾习惯清单 → 保存。晚上睡前点「上床·现在」,第二天早上点「起床·现在」,睡眠自动拼好并记在起床那天。周日打开"周复盘"写三句话。
+        <b>使用建议:</b>每天早上称重 → 打开"今日"填体重/饥饿感等手动项 → 勾<b>每日 6 件事</b>(完成 4 项即合格日)→ 保存。睡眠和步数点「📥 导入小米数据」自动补。周日打开"周复盘"写三句话。
       </div>
+    </div>
+  </div>
+
+  <div class="card" style="margin-top:16px">
+    <h2>我的博客 · 90 天记录与回顾</h2>
+    <p class="muted">阶段复盘、打卡心得、按年整理的记录回顾都会发在那里(用 GitHub Issue 写文章,Actions 自动发布)。</p>
+    <div style="display:flex; gap:10px; flex-wrap:wrap; margin-top:6px">
+      <a class="btn ghost" href="https://github.com/jugsn/gitblog/issues" target="_blank" rel="noopener">📝 打开博客(写文章=新建 Issue)</a>
+      <a class="btn ghost" href="https://jugsn.github.io/gitblog/" target="_blank" rel="noopener">🌐 博客站点</a>
+      <a class="btn ghost" href="https://github.com/jugsn/health-plan" target="_blank" rel="noopener">💻 本应用源码</a>
+    </div>
+    <div class="hint" style="margin-top:10px">
+      <b>用法:</b>在博客仓库新建一个 Issue(标题=文章标题,正文=Markdown)→ 打开 Issue 一次即自动发布成文章。想把打卡记录图表(如一整年的热力图)放进文章,以后可在博客里加组件展示。
     </div>
   </div>
 </section>
@@ -779,13 +926,17 @@ function num(v){ const n=parseFloat(v); return isNaN(n)?null:n; }
 const defaultData = () => ({
   settings:{
     startDate: todayStr(),
+    challengeStart: todayStr(),
+    height: '',
     goalWeight: '',
     wakeTarget: '07:00',
     bedTarget: '23:30',
     trainingDays: [1,3,6],
     readGoal: 20,
     ladderLevel: 1,
-    weightUnit: 'kg'
+    weightUnit: 'kg',
+    hobbyDir: '',
+    dietQ: null
   },
   entries:{},
   reviews:{},
@@ -801,6 +952,10 @@ if(!db.settings.readGoal) db.settings.readGoal = 20;
 if(!db.settings.ladderLevel) db.settings.ladderLevel = 1;
 if(!Array.isArray(db.settings.trainingDays) || !db.settings.trainingDays.length) db.settings.trainingDays = [1,3,6];
 if(db.settings.weightUnit!=='kg' && db.settings.weightUnit!=='jin') db.settings.weightUnit = 'kg';
+/* 90 天挑战迁移:没有 challengeStart 就沿用 startDate(老数据无缝接管) */
+if(!db.settings.challengeStart) db.settings.challengeStart = db.settings.startDate || todayStr();
+if(db.settings.height == null) db.settings.height = '';
+if(db.settings.hobbyDir == null) db.settings.hobbyDir = '';
 
 /* ========== 体重单位 ==========
    底层永远存 kg(图表 / 目标 / 跨设备合并都不用动),
@@ -902,6 +1057,81 @@ const PHASE_INFO = {
 
 function isTrainDay(dateKey){ return db.settings.trainingDays.includes(parseKey(dateKey).getDay()); }
 
+/* ========== 90 天挑战 ========== */
+function challengeDay(){
+  const s = db.settings.challengeStart || db.settings.startDate || todayStr();
+  return daysBetween(s, todayStr()) + 1;   // 第几天(可为负=未开始)
+}
+/* 闯关地图 5 段(按挑战开始日起算的天数区间) */
+const STAGES = [
+  {name:'新手村 · 建立秩序', from:1,  to:14,
+   goals:['减少吃撑,记录饮食','睡眠每周提前 15–30 分钟','保护膝盖,处理擦伤','每天阅读 10 分钟']},
+  {name:'第一关 · 稳定生活', from:15, to:28,
+   goals:['建立每餐结构','控制含糖饮料频率','稳定的睡眠时间','按膝盖恢复情况增加活动','确定一个知识类爱好']},
+  {name:'第二关 · 持续进步', from:29, to:56,
+   goals:['形成温和的热量缺口','逐渐增加安全的活动量','每周阅读 3 次','开始一个小型学习项目']},
+  {name:'第三关 · 习惯固化', from:57, to:84,
+   goals:['观察体重和腰围趋势','形成稳定饮食节奏','按康复情况恢复更多活动','阅读/语言学习形成固定习惯']},
+  {name:'最终结算', from:85, to:90,
+   goals:['回顾 90 天体重变化','对比腰围和生活状态','复盘最有效的习惯','解锁 90 天终极奖励']}
+];
+function stageIndexOfDay(d){ return STAGES.findIndex(s=>d>=s.from && d<=s.to); }
+/* 本周目标上床时间(睡眠升级路线:每周提前 15 分钟,第 6 周起 23:30) */
+function stageBedTarget(dateKey){
+  const s = db.settings.challengeStart || db.settings.startDate || todayStr();
+  const wk = Math.floor(daysBetween(s, dateKey)/7) + 1;
+  const plan = ['00:45','00:30','00:15','00:00','23:45','23:30'];
+  return plan[Math.min(5, Math.max(0, wk-1))];
+}
+/* 把 HH:MM 转成"当天分钟数",23:00–06:00 视为归到同一晚(上床算前一天) */
+function nightMin(t){
+  if(!t) return null;
+  const [h,m] = t.split(':').map(Number);
+  let v = h*60+m;
+  if(h >= 18) v -= 1440;          // 晚上上床 → 负值,归到"这一夜"起点
+  return v;
+}
+/* 每日 6 件事:返回 [{id,label,auto,checked}]。
+   ①-④ 手动勾;⑤⑥ 由导入数据自动判定(也可手动覆盖) */
+function checkItems(dateKey){
+  const e = db.entries[dateKey] || {};
+  const ck = e.checks || {};
+  const manual = (id, label) => ({id, label, auto:false, checked: !!ck[id]});
+  const items = [
+    manual('meal',   '三餐规律,不刻意挨饿'),
+    manual('partial','至少一顿饭做到八分饱左右'),
+    manual('overeat','记录吃撑情况/饮料(没吃撑也记「无」)'),
+    manual('knee',   '保护膝盖,完成适合当前阶段的活动或康复')
+  ];
+  /* ⑤ 按阶段时间上床:导入的睡眠 vs 本周目标上床时间 */
+  const bed = stageBedTarget(dateKey);
+  const ss = e.sleepStart;
+  let bedOk = null;
+  if(ss) bedOk = nightMin(ss) <= nightMin(bed);
+  items.push({id:'bed', auto:true, checked: bedOk===null? !!ck.bed : bedOk,
+    label:'按阶段计划时间上床(本周目标 '+bed+' → 今晚 '+ (ss||'未导入') +')'});
+  /* ⑥ 爱好阅读/学习 ≥10 分钟 */
+  const hm = (e.readMin||0) + (e.hobbyMin||0);
+  const hobbyOk = hm>=10;
+  items.push({id:'hobby', auto:true, checked: hobbyOk? true : !!ck.hobby,
+    label:'爱好阅读/学习 ≥10 分钟(今日 '+hm+' 分钟)'});
+  return items;
+}
+function dayProgress(dateKey){
+  const e = db.entries[dateKey];
+  /* 老数据兜底:没有 checks 但有旧习惯勾选 → 按旧口径折算,图表不归零 */
+  if(e && !e.checks && e.habits && Object.keys(e.habits).some(k=>e.habits[k])){
+    const list = visibleHabits(dateKey);
+    if(list.length){
+      const d = list.filter(h=>e.habits[h.id]).length;
+      return {done: d, total: list.length, legacy:true};
+    }
+  }
+  const items = checkItems(dateKey);
+  return {done: items.filter(i=>i.checked).length, total: items.length};
+}
+function qualDay(dateKey){ const p = dayProgress(dateKey); return p.done >= 4; }
+
 function visibleHabits(dateKey){
   const ph = phaseOf(dateKey);
   const train = isTrainDay(dateKey);
@@ -971,63 +1201,74 @@ let curDate = todayStr();
 let assertDirty = false;   // 成长页练习表单有未保存输入时不被覆盖
 
 function renderPhase(){
-  const ph = phaseOf(curDate);
-  const info = PHASE_INFO[ph];
-  const start = db.settings.startDate;
-  const total = Math.max(1, daysBetween(start, todayStr())+1);
+  const d = challengeDay();
+  const si = stageIndexOfDay(d);
+  const stage = si>=0 ? STAGES[si] : (d<1 ? STAGES[0] : STAGES[STAGES.length-1]);
+  const start = db.settings.challengeStart || db.settings.startDate;
+  const pct = Math.min(100, Math.max(0, Math.round(d/90*100)));
   document.getElementById('phaseBanner').innerHTML =
-    '<div class="ph">第 '+Math.min(12,Math.ceil(total/7))+' 周 / 共 12 周 · '+info.name+'</div>'+
-    '<div class="pt">'+info.title+'</div>'+
-    '<div class="muted">计划开始:'+fmtDate(start)+' · 已运行 '+total+' 天</div>';
-  document.getElementById('habitPhaseNote').innerHTML =
-    '当前阶段解锁的习惯(第 '+ph+' 阶段)。没勾的不算失败,明天补上即可。';
-  document.getElementById('tipBox').innerHTML = info.tip;
+    '<div class="ph">90 天挑战 · 第 '+Math.max(1,Math.min(90,d))+' 天 / 90 · '+stage.name+'</div>'+
+    '<div class="pt">今日完成 '+dayProgress(todayStr()).done+'/6 件 · 达到 4 件就是合格日</div>'+
+    '<div class="muted">开始:'+fmtDate(start)+' · 进度 '+pct+'% · 剩余 '+Math.max(0,90-d)+' 天</div>';
+  const note = document.getElementById('habitPhaseNote');
+  if(note) note.innerHTML = si>=0
+    ? '<b>'+stage.name+'</b>(第 '+stage.from+'–'+stage.to+' 天)。断 1 天不算失败,不断 2 天。'
+    : (d<1 ? '挑战还没开始,先熟悉这 6 件事。' : '90 天已走完,进入下一阶段计划。');
+  const tip = document.getElementById('tipBox');
+  if(tip) tip.innerHTML = si>=0
+    ? '<b>本阶段目标:</b>'+stage.goals.join(' · ')
+    : '<b>核心规则:</b>每天是积累,不是考试。';
 }
 
-function renderHabits(){
-  const e = db.entries[curDate] || {};
-  const habits = e.habits || {};
-  const list = visibleHabits(curDate);
-  const groups = [
-    {t:'健康 · 减脂 · 睡眠', items: list.filter(h=>h.track!=='growth')},
-    {t:'成长 · 阅读与表达', items: list.filter(h=>h.track==='growth')}
-  ];
-  document.getElementById('habitList').innerHTML = groups.filter(g=>g.items.length).map(g=>
-    '<div class="muted" style="margin:12px 0 4px;font-weight:700">'+g.t+'</div>'+
-    g.items.map(h=>{
-      const checked = !!habits[h.id];
-      let tag = '';
-      if(h.always) tag = '<span class="tag" style="background:#f1f2f4;color:#6b7688">成长</span>';
-      else if(h.phase===1) tag = '<span class="tag rest">地基</span>';
-      else if(h.phase===2) tag = '<span class="tag">加负荷</span>';
-      else tag = '<span class="tag" style="background:#fdf3e3;color:#d97706">精细</span>';
-      if(h.id==='train') tag = '<span class="tag">训练日</span>';
-      if(h.id==='active') tag = '<span class="tag rest">休息日</span>';
-      return '<label class="habit'+(checked?' done':'')+'">'+
-        '<input type="checkbox" data-h="'+h.id+'"'+(checked?' checked':'')+'>'+
-        '<span>'+h.label()+'</span>'+tag+'</label>';
-    }).join('')
-  ).join('');
+function renderChecks(){
+  const items = checkItems(curDate);
+  const done = items.filter(i=>i.checked).length;
+  const pct = Math.round(done/items.length*100);
+  document.getElementById('checkCount').textContent = done+'/'+items.length;
+  document.getElementById('checkBar').style.width = pct+'%';
+  const pill = document.getElementById('qualPill');
+  const qual = done >= 4;
+  pill.textContent = qual ? '✓ 合格日' : '合格日 ≥4 项';
+  pill.className = 'qual-pill'+(qual?' ok':'');
+  document.getElementById('checkList').innerHTML = items.map(i=>
+    '<label class="habit'+(i.checked?' done':'')+'">'+
+      '<input type="checkbox" data-c="'+i.id+'"'+(i.checked?' checked':'')+(i.auto?' data-auto="1"':'')+'>'+
+      '<span>'+i.label+'</span>'+
+      (i.auto?'<span class="tag" style="background:#f1f2f4;color:#6b7688">自动</span>':'')+
+    '</label>').join('');
 }
 
-document.getElementById('habitList').addEventListener('change', e=>{
+document.getElementById('checkList').addEventListener('change', e=>{
   const cb = e.target.closest('input[type=checkbox]'); if(!cb) return;
   const ent = db.entries[curDate] || (db.entries[curDate]={});
-  ent.habits = ent.habits || {};
-  ent.habits[cb.dataset.h] = cb.checked;
+  ent.checks = ent.checks || {};
+  ent.checks[cb.dataset.c] = cb.checked;
   ent.updated = Date.now();
-  save(); renderHabits(); renderWeekMini();
+  save(); renderChecks(); renderWeekMini();
 });
+
+/* 复制昨日打卡:把昨天勾过的项搬到今天(自动项除外) */
+document.getElementById('copyYesterday').onclick = ()=>{
+  const y = db.entries[addDays(curDate,-1)] || {};
+  const yc = y.checks || {};
+  const ent = db.entries[curDate] || (db.entries[curDate]={});
+  ent.checks = ent.checks || {};
+  let n = 0;
+  checkItems(curDate).forEach(i=>{
+    if(i.auto) return;
+    if(yc[i.id]){ ent.checks[i.id] = true; n++; }
+  });
+  ent.updated = Date.now();
+  save(); renderChecks(); renderWeekMini();
+  toast(n? '已复制昨日 '+n+' 项打卡' : '昨日没有可复制的打卡');
+};
 
 function fillForm(){
   const e = db.entries[curDate] || {};
   document.getElementById('curDateLabel').textContent = fmtDate(curDate) + (curDate===todayStr()?' · 今天':'');
   document.getElementById('f_weight').value = e.weight==null ? '' : kgToDisp(e.weight);
   updateWeightHint();
-  document.getElementById('f_steps').value = e.steps ?? '';
   document.getElementById('f_hunger').value = e.hunger ?? '';
-  document.getElementById('f_sleepStart').value = e.sleepStart ?? '';
-  document.getElementById('f_sleepEnd').value = e.sleepEnd ?? '';
   document.getElementById('f_protein').value = e.protein ?? '';
   document.getElementById('f_train').value = e.train ?? '';
   document.getElementById('f_free').value = e.free ?? 'no';
@@ -1035,27 +1276,29 @@ function fillForm(){
   document.getElementById('f_readMin').value = e.readMin ?? '';
   document.getElementById('f_readPages').value = e.readPages ?? '';
   document.getElementById('f_assert').value = e.assertDone ?? '';
-  updateSleepDur();
+  renderMiCards();
   document.getElementById('saveState').textContent = e.updated ? '上次保存:'+new Date(e.updated).toLocaleTimeString('zh-CN') : '尚未记录';
 }
 
-function updateSleepDur(){
-  const h = sleepHours({sleepStart:document.getElementById('f_sleepStart').value, sleepEnd:document.getElementById('f_sleepEnd').value});
-  document.getElementById('f_sleepDur').value = h==null ? '' : (Math.floor(h)+' 小时 '+Math.round((h%1)*60)+' 分');
+/* 小米只读卡片:睡眠/步数只展示导入结果 */
+function renderMiCards(){
+  const e = db.entries[curDate] || {};
+  const setBox = (id, html, empty)=>{
+    const el = document.getElementById(id); if(!el) return;
+    el.innerHTML = html;
+    el.classList.toggle('empty', !!empty);
+  };
+  const hasSleep = !!(e.sleepStart && e.sleepEnd);
+  setBox('ro_sleep', hasSleep
+      ? e.sleepStart+' → '+e.sleepEnd+' <span class="src">来自小米</span>'
+      : (e.sleepStart || e.sleepEnd ? (e.sleepStart||e.sleepEnd)+' <span class="src">来自小米 · 不完整</span>' : '暂无导入'),
+    !hasSleep);
+  const sh = sleepHours(e);
+  setBox('ro_sleepDur', sh==null ? '—' : Math.floor(sh)+' 小时 '+Math.round((sh%1)*60)+' 分', sh==null);
+  setBox('ro_steps', (e.steps!=null && e.steps!=='')
+      ? e.steps.toLocaleString('zh-CN')+' 步 <span class="src">来自小米</span>'
+      : '暂无导入', e.steps==null || e.steps==='');
 }
-['f_sleepStart','f_sleepEnd'].forEach(id=>document.getElementById(id).addEventListener('input', updateSleepDur));
-
-/* 「现在」按钮:一键填入当前时间,免得每天手动敲 */
-document.querySelectorAll('.now-btn').forEach(btn=>{
-  btn.addEventListener('click', ()=>{
-    const inp = document.getElementById(btn.dataset.for);
-    if(!inp) return;
-    const d = new Date(), p = n => String(n).padStart(2,'0');
-    inp.value = p(d.getHours()) + ':' + p(d.getMinutes());
-    inp.dispatchEvent(new Event('input',  {bubbles:true}));   // 更新睡眠时长
-    inp.dispatchEvent(new Event('change', {bubbles:true}));   // 触发失焦自动保存
-  });
-});
 
 /* 移动端自动保存:失焦即存,不用找保存按钮 */
 document.querySelectorAll('#tab-today input, #tab-today select, #tab-today textarea').forEach(el=>{
@@ -1073,20 +1316,8 @@ function saveEntry(silent){
     e.weight = w;
   }
   else delete e.weight;
-  const st = num(document.getElementById('f_steps').value);  if(st!==null) e.steps = st; else delete e.steps;
   const hg = num(document.getElementById('f_hunger').value); if(hg!==null) e.hunger = hg; else delete e.hunger;
-  e.sleepStart = document.getElementById('f_sleepStart').value || '';
-  e.sleepEnd   = document.getElementById('f_sleepEnd').value || '';
-  /* 自动拼接:昨晚在昨天的卡上只填了上床,今早在今天的卡填起床 →
-     把上床挪到今天,拼成完整一次(睡眠记在起床那天,和图表/导入一致) */
-  if(!e.sleepStart && e.sleepEnd){
-    const y = addDays(curDate, -1), pe = db.entries[y];
-    if(pe && pe.sleepStart && !pe.sleepEnd){
-      e.sleepStart = pe.sleepStart;
-      delete pe.sleepStart;
-      if(!hasRealData(pe)) delete db.entries[y];   // 昨天只剩空壳就删掉,免得拉低完成率
-    }
-  }
+  /* 睡眠/步数只由小米导入填充,这里不再读输入框(保留已有导入值) */
   e.protein = document.getElementById('f_protein').value;
   e.train   = document.getElementById('f_train').value;
   e.free    = document.getElementById('f_free').value;
@@ -1111,24 +1342,26 @@ function gotoDate(k){
 document.getElementById('prevDay').onclick = ()=>gotoDate(addDays(curDate,-1));
 document.getElementById('nextDay').onclick = ()=>gotoDate(addDays(curDate, 1));
 document.getElementById('todayBtn').onclick  = ()=>gotoDate(todayStr());
-function refreshToday(){ renderPhase(); renderHabits(); fillForm(); renderWeekMini(); }
+function refreshToday(){ renderPhase(); renderChecks(); fillForm(); renderWeekMini(); }
 
 function renderWeekMini(){
   const mon = mondayOf(curDate);
   const days = weekDates(mon);
-  let done=0, total=0, trained=0, sleepSum=0, sleepN=0;
+  let done=0, total=0, qual=0, trained=0, sleepSum=0, sleepN=0;
   days.forEach(k=>{
-    const e = db.entries[k]; if(!e) return;
-    visibleHabits(k).forEach(h=>{ total++; if(e.habits && e.habits[h.id]) done++; });
+    if(!db.entries[k]) return;
+    const p = dayProgress(k); done += p.done; total += p.total;
+    if(qualDay(k)) qual++;
+    const e = db.entries[k];
     if(e.train==='done') trained++;
     const sh = sleepHours(e); if(sh!==null){ sleepSum+=sh; sleepN++; }
   });
   const adh = total? Math.round(done/total*100):null;
   const rows = [
-    ['习惯完成率', adh===null?'—':adh+'%', adh===null?'':(adh>=80?'down':'up')],
+    ['打卡执行率', adh===null?'—':adh+'%', adh===null?'':(adh>=60?'down':'up')],
+    ['合格日(≥4项)', qual+' / '+days.filter(hasData).length+' 天', 'flat'],
     ['力量训练', trained+' / '+db.settings.trainingDays.length+' 次', 'flat'],
-    ['平均睡眠', sleepN? (sleepSum/sleepN).toFixed(1)+' h':'—', 'flat'],
-    ['本周有记录', days.filter(hasData).length+' / 7 天', 'flat']
+    ['平均睡眠', sleepN? (sleepSum/sleepN).toFixed(1)+' h':'—', 'flat']
   ];
   document.getElementById('weekMini').innerHTML = rows.map(r=>
     '<div class="stat"><div class="k">'+r[0]+'</div><div class="v '+r[2]+'" style="font-size:18px">'+r[1]+'</div></div>'
@@ -1247,13 +1480,23 @@ function renderData(){
   // 连续记录
   let streak=0; let k=todayStr();
   while(hasData(k)){ streak++; k=addDays(k,-1); }
-  const weekAdh = (()=>{ const mon=mondayOf(todayStr()); let d=0,t=0;
-    weekDates(mon).forEach(x=>{ const e=db.entries[x]; if(!e) return;
-      visibleHabits(x).forEach(h=>{t++; if(e.habits&&e.habits[h.id]) d++;}); });
+  const weekAdh = (()=>{ let d=0,t=0;
+    weekDates(mondayOf(todayStr())).forEach(x=>{ if(!db.entries[x]) return; const p=dayProgress(x); d+=p.done; t+=p.total; });
     return t? Math.round(d/t*100):null; })();
   cards.push(card('连续记录', streak+' 天', streak>=7?'<span class="down">很好,保持</span>':'断 1 天不算失败,不断 2 天'));
-  cards.push(card('本周执行率', weekAdh===null?'—':weekAdh+'%', weekAdh===null?'—':(weekAdh>=80?'<span class="down">及格线以上</span>':'<span class="up">低于 80%,先补执行</span>')));
-  cards.push(card('已记录天数', Object.keys(db.entries).length+' 天', '共 12 周 84 天'));
+  cards.push(card('本周打卡执行率', weekAdh===null?'—':weekAdh+'%', weekAdh===null?'—':(weekAdh>=60?'<span class="down">及格线以上(≥60%)</span>':'<span class="up">低于 60%,先补执行</span>')));
+  cards.push(card('已记录天数', Object.keys(db.entries).length+' 天', '90 天挑战 · '+challengeDay()+' 天'));
+
+  // BMI 卡片(需要身高)
+  const h = parseFloat(db.settings.height);
+  if(h >= 100 && wDays.length){
+    const lastW = db.entries[wDays[wDays.length-1]].weight;
+    const bmi = lastW / Math.pow(h/100, 2);
+    const gW = parseFloat(goal);
+    const bmiG = gW ? gW / Math.pow(h/100, 2) : null;
+    cards.push(card('当前 BMI', bmi.toFixed(1),
+      (bmiG? '目标 '+bmiG.toFixed(1)+' · ' : '')+'身高 '+h+' cm · 最新体重 '+lastW.toFixed(1)+' kg'));
+  }
 
   // 成长线统计
   const monK = mondayOf(todayStr());
@@ -1295,9 +1538,9 @@ function renderData(){
     const m = addDays(mon, -7*i);
     let d=0,t=0, recorded=0;
     weekDates(m).forEach(x=>{ const e=db.entries[x]; if(!e) return; recorded++;
-      visibleHabits(x).forEach(h=>{t++; if(e.habits&&e.habits[h.id]) d++;}); });
+      const p=dayProgress(x); d+=p.done; t+=p.total; });
     adhItems.push({v: t? Math.round(d/t*100):0, label:fmtShort(m),
-      color: t&&d/t>=0.8? '#0f9d76':'#d97706', tip:fmtShort(m)+' 起当周 · 记录 '+recorded+' 天 · 完成 '+(t?Math.round(d/t*100):0)+'%'});
+      color: t&&d/t>=0.6? '#0f9d76':'#d97706', tip:fmtShort(m)+' 起当周 · 记录 '+recorded+' 天 · 完成 '+(t?Math.round(d/t*100):0)+'%'});
   }
   document.getElementById('chartAdh').innerHTML = barChart(adhItems, {min:0, max:100, pct:true, h:230});
 
@@ -1345,7 +1588,7 @@ function weekStats(mon){
     if(e.weight!=null){ wSum+=e.weight; wN++; }
     const sh = sleepHours(e); if(sh!==null){ sSum+=sh; sN++; }
     if(e.train==='done') tr++;
-    visibleHabits(k).forEach(h=>{ t++; if(e.habits&&e.habits[h.id]) d++; });
+    const p = dayProgress(k); d += p.done; t += p.total;
   });
   return {days:rec, weight: wN? wSum/wN:null, sleep: sN? sSum/sN:null, trained:tr, adh: t? Math.round(d/t*100):null};
 }
@@ -1405,6 +1648,8 @@ const DAY_CN = ['日','一','二','三','四','五','六'];
 function renderSettings(){
   const s = db.settings;
   document.getElementById('s_start').value = s.startDate;
+  document.getElementById('s_challenge').value = s.challengeStart || s.startDate;
+  document.getElementById('s_height').value = s.height ?? '';
   document.getElementById('s_goal').value = s.goalWeight==null||s.goalWeight==='' ? '' : kgToDisp(parseFloat(s.goalWeight));
   updateGoalHint(); renderUnitToggles();
   document.getElementById('s_wake').value = s.wakeTarget||'07:00';
@@ -1423,6 +1668,9 @@ document.getElementById('s_trainDays').addEventListener('click', e=>{
 });
 document.getElementById('saveSettings').onclick = ()=>{
   db.settings.startDate = document.getElementById('s_start').value || todayStr();
+  db.settings.challengeStart = document.getElementById('s_challenge').value || db.settings.startDate;
+  const hv = num(document.getElementById('s_height').value);
+  db.settings.height = hv===null ? '' : hv;
   const gv = num(document.getElementById('s_goal').value);
   db.settings.goalWeight = gv===null ? '' : String(dispToKg(gv));
   db.settings.wakeTarget = document.getElementById('s_wake').value || '07:00';
@@ -1730,10 +1978,12 @@ function importMiSleep(buf){
 }
 
 document.getElementById('miImportBtn').onclick = ()=>document.getElementById('miImportFile').click();
+document.getElementById('miQuickBtn').onclick = ()=>document.getElementById('miImportFile').click();
 document.getElementById('miImportFile').addEventListener('change', ev=>{
   const f = ev.target.files[0]; if(!f) return;
   const logEl = document.getElementById('miImportLog');
-  const log = m => { logEl.textContent = m; };
+  const quickEl = document.getElementById('miQuickLog');
+  const log = m => { if(logEl) logEl.textContent = m; if(quickEl) quickEl.textContent = m; };
   log('读取 ' + f.name + ' …');
   const r = new FileReader();
   r.onerror = ()=> log('读取文件失败');
@@ -1889,6 +2139,198 @@ document.getElementById('g_level').addEventListener('change', e=>{
   save(); renderGrowth();
 });
 
+/* ========== 兴趣爱好 ========== */
+const HOBBY_DIRS = [
+  {id:'read',   name:'方向 A · 阅读',       desc:'每天 10 分钟起步 · 心理学/历史/商业/人物传记'},
+  {id:'lang',   name:'方向 B · 语言学习',   desc:'每天 10–15 分钟 · 英语/日语或其他'},
+  {id:'study',  name:'方向 C · 系统性学习', desc:'每周一个小主题 · 经济/历史/科学/AI/心理学'}
+];
+const HOBBY_ROAD = [
+  ['第 1–2 周','三个方向各体验两次'],
+  ['第 3–4 周','选出最喜欢的一个'],
+  ['第 5–6 周','每周学习 3 次,每次 15 分钟'],
+  ['第 7–8 周','完成一本书或一个课程单元'],
+  ['第 9–10 周','输出一份读书笔记或学习总结'],
+  ['第 11–12 周','完成一个小型知识项目'],
+  ['第 13 周','总结成果,确定下个季度计划']
+];
+function hobbyStreak(){
+  let n = 0, k = todayStr();
+  while(true){
+    const e = db.entries[k];
+    if(!e) break;
+    const hm = (e.readMin||0)+(e.hobbyMin||0);
+    if(hm < 10){ if(k===todayStr()){ k = addDays(k,-1); continue; } break; }
+    n++; k = addDays(k,-1);
+  }
+  return n;
+}
+function renderHobby(){
+  const sel = db.settings.hobbyDir || '';
+  document.getElementById('g_hobbyDirs').innerHTML = HOBBY_DIRS.map(d=>
+    '<button class="btn '+(sel===d.id?'':'ghost')+' sm" data-hd="'+d.id+'" style="text-align:left; flex:1; min-width:200px">'+
+      '<b>'+d.name+'</b><br><span class="muted" style="font-size:12px">'+d.desc+'</span>'+
+      (sel===d.id?' <span class="tag">已选</span>':'')+'</button>').join('');
+  const e = db.entries[curDate] || {};
+  document.getElementById('g_hobbyMin').value = e.hobbyMin ?? '';
+  document.getElementById('g_hobbyNote').value = e.hobbyNote ?? '';
+  const st = hobbyStreak();
+  document.getElementById('g_hobbyStreak').textContent =
+    st>0 ? '连续 '+st+' 天 ≥10 分钟 · 当前方向:'+(HOBBY_DIRS.find(d=>d.id===sel)?.name || '未选择') : '今天还没有爱好打卡(或未选方向)';
+  const s = db.settings.challengeStart || db.settings.startDate || todayStr();
+  const wk = Math.floor(daysBetween(s, todayStr())/7)+1;
+  document.getElementById('g_hobbyRoad').innerHTML = HOBBY_ROAD.map((r,i)=>{
+    const cur = i===Math.min(6, Math.max(0, wk-1));
+    return '<div'+(cur?' style="color:var(--ink); font-weight:600"':' class="muted"')+'>'+
+      (cur?'▸ ':'&nbsp;&nbsp;')+r[0]+' — '+r[1]+'</div>';
+  }).join('');
+}
+document.getElementById('g_hobbyDirs').addEventListener('click', e=>{
+  const b = e.target.closest('[data-hd]'); if(!b) return;
+  db.settings.hobbyDir = (db.settings.hobbyDir===b.dataset.hd) ? '' : b.dataset.hd;
+  save(); renderHobby(); toast(db.settings.hobbyDir? '已选择主方向,30 天后再回顾' : '已取消方向选择');
+});
+document.getElementById('g_saveHobby').onclick = ()=>{
+  const hm = num(document.getElementById('g_hobbyMin').value);
+  const ent = db.entries[curDate] || (db.entries[curDate]={});
+  if(hm!==null && hm>0){ ent.hobbyMin = hm; }
+  else delete ent.hobbyMin;
+  ent.hobbyNote = document.getElementById('g_hobbyNote').value.trim();
+  ent.updated = Date.now();
+  save(); renderAll(); toast(hm&&hm>=10? '爱好打卡完成('+hm+' 分钟),第 6 件事自动达标' : '已保存(不足 10 分钟不计第 6 件事)');
+};
+
+/* ========== 奖励系统 ========== */
+const REWARDS = [
+  {day:7,  lv:'LV.1 新手村毕业',  reward:'买一本喜欢的笔记本、钢笔或精美书籍', budget:'小 20–50 元', need:'完成至少 5 天基础打卡',  check:q=>q.qual>=5},
+  {day:14, lv:'LV.2 习惯建立',    reward:'看一场电影,或一次期待已久的娱乐活动', budget:'小 20–50 元', need:'两周内至少 10 天合格日',  check:q=>q.qual>=10},
+  {day:30, lv:'LV.3 第一枚徽章',  reward:'买一件喜欢的衣服、香水或其他心仪物品', budget:'中 100–300 元', need:'饮食、睡眠、爱好都有持续进步', check:q=>q.qual>=18},
+  {day:45, lv:'LV.4 中期探险',    reward:'去漂亮的书店、咖啡馆,安排一次知识探索日', budget:'中 100–300 元', need:'完成 45 天挑战且合格日 ≥25', check:q=>q.qual>=25},
+  {day:60, lv:'LV.5 第二阶段毕业',reward:'提升生活质量的实物:电子阅读器、耳机等', budget:'大 300–800 元', need:'完成 60 天挑战且合格日 ≥35', check:q=>q.qual>=35},
+  {day:75, lv:'LV.6 自由体验日',  reward:'参观展览、博物馆或体验一项新活动', budget:'中 100–300 元', need:'完成 75 天挑战且合格日 ≥45', check:q=>q.qual>=45},
+  {day:90, lv:'终极奖励',         reward:'一次短途旅行、酒店度假,或期待已久的大件礼物', budget:'按财务情况', need:'完成 90 天复盘 + 合格日 ≥55', check:q=>q.qual>=55}
+];
+function rewardStats(){
+  const start = db.settings.challengeStart || db.settings.startDate || todayStr();
+  let qual = 0;
+  Object.keys(db.entries).forEach(k=>{
+    if(k>=start && k<=todayStr() && qualDay(k)) qual++;
+  });
+  return {qual, day: challengeDay()};
+}
+function renderRewards(){
+  const q = rewardStats();
+  const claimed = db.settings.rewardsClaimed || (db.settings.rewardsClaimed = {});
+  document.getElementById('g_rewards').innerHTML = REWARDS.map((r,i)=>{
+    const reached = q.day >= r.day;
+    const ok = reached && r.check(q);
+    const got = !!claimed[r.day];
+    let btn;
+    if(got) btn = '<span class="tag" style="background:var(--accent-soft);color:var(--accent)">✓ 已领取</span>';
+    else if(ok) btn = '<button class="btn sm" data-claim="'+r.day+'">🎉 解锁,领取</button>';
+    else if(reached) btn = '<span class="tag" style="background:#fdf3e3;color:#d97706">天数到了,合格日还不够</span>';
+    else btn = '<span class="muted" style="font-size:12px">第 '+r.day+' 天解锁 · 还差 '+Math.max(0,r.day-q.day)+' 天</span>';
+    const cls = got ? 'done' : (ok ? 'now' : '');
+    return '<div class="stage '+cls+'">'+
+      '<div class="st">第 '+r.day+' 天 · '+r.lv+' <span class="muted" style="font-weight:400">('+r.budget+')</span></div>'+
+      '<div>🎁 '+r.reward+'</div>'+
+      '<div class="muted" style="font-size:13px">解锁条件:'+r.need+' · 当前合格日 '+q.qual+' 天</div>'+
+      '<div style="margin-top:6px">'+btn+'</div></div>';
+  }).join('');
+}
+document.getElementById('g_rewards').addEventListener('click', e=>{
+  const b = e.target.closest('[data-claim]'); if(!b) return;
+  const day = b.dataset.claim;
+  if(!confirm('确认领取第 '+day+' 天奖励?完成后无法撤销。')) return;
+  db.settings.rewardsClaimed = db.settings.rewardsClaimed || {};
+  db.settings.rewardsClaimed[day] = Date.now();
+  save(); renderRewards();
+  toast('🎉 奖励已记录!这是持续行动的证明');
+});
+
+/* ========== 计划页(90 天) ========== */
+const CORE_NUMS = [
+  ['当前体重', ()=>{ const w = allWeightDays(); return w.length? db.entries[w[w.length-1]].weight.toFixed(1)+' kg' : '68 kg'; }, '长期目标 55 kg'],
+  ['90 天目标', ()=>'−3 ~ 6 kg', '建立饮食+睡眠习惯'],
+  ['身高 / BMI', ()=>{
+    const h = parseFloat(db.settings.height);
+    if(!h) return '155 cm';
+    const w = allWeightDays();
+    const bmi = w.length? (db.entries[w[w.length-1]].weight/Math.pow(h/100,2)).toFixed(1) : '—';
+    return h+' cm · BMI '+bmi;
+  }, '目标 BMI ≈ 22.9']
+];
+function renderPlan(){
+  const st = document.getElementById('p_stats');
+  if(st) st.innerHTML = CORE_NUMS.map(c=>card(c[0], c[1](), c[2])).join('');
+
+  /* 闯关地图 */
+  const box = document.getElementById('p_stages');
+  if(box){
+    const d = challengeDay();
+    const cur = stageIndexOfDay(d);
+    box.innerHTML = STAGES.map((s,i)=>{
+      const cls = d > s.to ? 'done' : (i===cur ? 'now' : '');
+      const state = d > s.to ? '✓ 已完成' : (i===cur ? '▶ 进行中 · 第 '+Math.max(1,d)+' 天' : '未开始');
+      return '<div class="stage '+cls+'">'+
+        '<div class="st">'+(i+1)+'. '+s.name+' <span class="muted" style="font-weight:400">第 '+s.from+'–'+s.to+' 天</span> · <span style="font-size:12px">'+state+'</span></div>'+
+        '<ul class="muted">'+s.goals.map(g=>'<li>'+g+'</li>').join('')+'</ul></div>';
+    }).join('');
+  }
+
+  /* 每周表:高亮当前周 */
+  const tbl = document.getElementById('p_weekTable');
+  if(tbl){
+    const wk = Math.floor(daysBetween(db.settings.challengeStart||db.settings.startDate, todayStr())/7)+1;
+    tbl.querySelectorAll('tr').forEach((tr,i)=>{
+      tr.classList.toggle('hl', i===wk && i>0);
+    });
+  }
+
+  /* 吃撑三问问卷 */
+  const quiz = document.getElementById('p_quiz');
+  if(quiz && !quiz.dataset.built){
+    quiz.dataset.built = '1';
+    const QS = [
+      {q:'1. 你通常为什么会吃撑?', k:'why', opts:['吃得太快,还没反应过来就吃多了','特别喜欢某些食物,停不下来','明明不饿,但嘴巴想吃东西','压力大、无聊、心情不好就吃','平时吃得少,到了饭点特别饿','很难判断自己什么时候饱了']},
+      {q:'2. 你最容易在哪一餐吃撑?', k:'meal', opts:['早餐','午餐','晚餐','夜宵','每一餐都有可能']},
+      {q:'3. 哪种情况最符合你的饮食习惯?', k:'habit', opts:['喜欢吃好吃的东西,即使饱了也想继续吃','经常点太多、买太多,舍不得剩下','喜欢奶茶、甜食、零食','经常外卖,不太容易控制分量','吃饭时容易分心,刷手机']}
+    ];
+    quiz.innerHTML = QS.map(q=>
+      '<div style="margin-bottom:14px"><div class="muted" style="font-weight:700; margin-bottom:6px">'+q.q+'</div>'+
+      '<div class="q-opt" data-k="'+q.k+'">'+q.opts.map((o,i)=>
+        '<label><input type="radio" name="dq_'+q.k+'" value="'+i+'"><span>'+o+'</span></label>').join('')+
+      '</div></div>').join('')+
+      '<button class="btn sm" id="dq_save">提交,优化我的饮食计划</button> <span class="muted" id="dq_state"></span>';
+    const saved = db.settings.dietQ;
+    if(saved){
+      QS.forEach(q=>{
+        const lab = quiz.querySelector('[data-k="'+q.k+'"] label:nth-child('+(parseInt(saved[q.k],10)+1)+')');
+        if(lab){ lab.classList.add('sel'); lab.querySelector('input').checked = true; }
+      });
+      document.getElementById('dq_state').textContent = '已提交,答案用于个性化建议';
+    }
+    quiz.addEventListener('change', e=>{
+      const lab = e.target.closest('label'); if(!lab) return;
+      lab.parentElement.querySelectorAll('label').forEach(l=>l.classList.remove('sel'));
+      lab.classList.add('sel');
+    });
+    document.getElementById('dq_save').onclick = ()=>{
+      const q = db.settings.dietQ = db.settings.dietQ || {};
+      let all = true;
+      quiz.querySelectorAll('.q-opt').forEach(g=>{
+        const v = g.querySelector('input:checked');
+        if(v) q[g.dataset.k] = v.value; else all = false;
+      });
+      if(!all){ toast('三个问题都选一个再提交'); return; }
+      q.saved = Date.now();
+      save();
+      document.getElementById('dq_state').textContent = '已提交 ✓';
+      toast('已记录!建议:先从最高频的那一餐执行四步法');
+    };
+  }
+}
+
 function renderGrowth(){
   const goal = db.settings.readGoal || 20;
   const lvl = db.settings.ladderLevel || 1;
@@ -1958,6 +2400,8 @@ function renderGrowth(){
   }
 
   renderBooks();
+  renderHobby();
+  renderRewards();
 }
 
 ['g_aScene','g_aSaid','g_aDiff','g_aResult'].forEach(id=>{
@@ -2234,7 +2678,7 @@ document.getElementById('installBtn').onclick = async ()=>{
 syncReady = true;
 
 /* ========== 启动 ========== */
-function renderAll(){ refreshToday(); renderGrowth(); renderData(); renderReview(); renderSettings(); renderSyncStatus(); }
+function renderAll(){ refreshToday(); renderPlan(); renderGrowth(); renderData(); renderReview(); renderSettings(); renderSyncStatus(); }
 initSyncUI();
 renderAll();
 runAuto();   // 打开页面时自动拉取一次
